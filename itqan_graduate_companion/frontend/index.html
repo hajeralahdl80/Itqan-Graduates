@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>إتقان | رفيق الخريجين</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>إتقان | رفيق الخريجين</h1>
+    <span id="statusBadge" class="badge">جاهز للعمل المحلي</span>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>1. الانطلاق وتقييم الفكرة وتوليد المقترح</h2>
+      <div class="grid">
+        <input id="title" placeholder="عنوان المشروع المقترح" />
+        <select id="specialty">
+          <option value="تقنية المعلومات">تقنية المعلومات</option>
+          <option value="الأمن السيبراني">الأمن السيبراني</option>
+          <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+          <option value="الجرافكس والملتيميديا">الجرافكس والملتيميديا</option>
+        </select>
+        <input id="teamSize" type="number" value="3" min="1" max="8" placeholder="عدد الأعضاء" />
+        <input id="durationWeeks" type="number" value="16" min="4" max="32" placeholder="المدة بالأسابيع" />
+      </div>
+      <textarea id="idea" rows="3" placeholder="اشرح فكرة مشروعك باختصار..."></textarea>
+      <button onclick="submitProject()">تقييم الفكرة وتوليد الخطة والمقترح</button>
+    </section>
+
+    <section id="resultsSection" class="card hidden">
+      <h2>2. التقييم الأكاديمي وهيكل المقترح</h2>
+      <div class="two-col">
+        <div>
+          <h3>تقييم الفكرة</h3>
+          <pre id="evalOutput"></pre>
+        </div>
+        <div>
+          <h3>هيكل المقترح المعتمد</h3>
+          <pre id="proposalOutput"></pre>
+        </div>
+      </div>
+
+      <h2>3. خارطة الطريق ولوحة المهام</h2>
+      <div id="tasksList" class="tasks"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. التدقيق المنهجي لمسودة التوثيق</h2>
+      <textarea id="draftInput" rows="4" placeholder="الصق مسودة الفصل أو المقترح هنا لفحص الأخطاء المنهجية قبل التسليم للمشرف..."></textarea>
+      <button onclick="auditDraft()">تدقيق المسودة الآن</button>
+      <pre id="auditOutput"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
