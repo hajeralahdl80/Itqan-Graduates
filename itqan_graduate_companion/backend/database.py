@@ -1,12 +1,19 @@
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path("itqan.db")
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_DB_PATH = BASE_DIR / "itqan.db"
+DB_PATH = Path(os.getenv("ITQAN_DB_PATH", str(DEFAULT_DB_PATH))).expanduser()
+
 
 def get_connection():
-    conn = sqlite3.connect(DB_PATH)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
 
 def init_db():
     conn = get_connection()
@@ -31,7 +38,7 @@ def init_db():
         title TEXT NOT NULL,
         role TEXT DEFAULT 'الفريق',
         status TEXT DEFAULT 'قيد الانتظار',
-        FOREIGN KEY (project_id) REFERENCES projects(id)
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS drafts (
@@ -40,7 +47,7 @@ def init_db():
         content TEXT NOT NULL,
         audit_report TEXT DEFAULT '',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (project_id) REFERENCES projects(id)
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
     );
     """)
     conn.commit()
