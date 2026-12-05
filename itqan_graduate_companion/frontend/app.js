@@ -1,4 +1,4 @@
-let currentProjectId = 1;
+let currentProjectId = null;
 
 async function submitProject() {
   const payload = {
@@ -16,20 +16,31 @@ async function submitProject() {
   const badge = document.getElementById("statusBadge");
   badge.textContent = "جاري المعالجة...";
 
-  const res = await fetch("/api/projects", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  currentProjectId = data.project_id;
+  try {
+    const res = await fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("تعذر إنشاء المشروع");
+    const data = await res.json();
+    currentProjectId = data.project_id;
 
-  badge.textContent = data.mode === "ai" ? "متصل بالذكاء المحلي (Ollama)" : "الوضع القياسي (بدون Ollama)";
-  document.getElementById("evalOutput").textContent = data.evaluation;
-  document.getElementById("proposalOutput").textContent = data.proposal;
-  document.getElementById("resultsSection").classList.remove("hidden");
+    const modeLabels = {
+      gemini: "متصل بالذكاء الاصطناعي (Gemini)",
+      ollama: "متصل بالذكاء المحلي (Ollama)",
+      fallback: "الوضع القياسي"
+    };
+    badge.textContent = modeLabels[data.mode] || "اكتملت المعالجة";
+    document.getElementById("evalOutput").textContent = data.evaluation;
+    document.getElementById("proposalOutput").textContent = data.proposal;
+    document.getElementById("resultsSection").classList.remove("hidden");
 
-  loadTasks(currentProjectId);
+    loadTasks(currentProjectId);
+  } catch (error) {
+    badge.textContent = "تعذر إكمال الطلب";
+    alert(error.message || "حدث خطأ أثناء الاتصال بالخادم.");
+  }
 }
 
 async function loadTasks(projectId) {
@@ -64,6 +75,10 @@ async function auditDraft() {
   const content = document.getElementById("draftInput").value;
   if (!content.trim()) {
     alert("يرجى لصق نص المسودة أولاً.");
+    return;
+  }
+  if (!currentProjectId) {
+    alert("أنشئ مشروعاً أولاً قبل تدقيق المسودة.");
     return;
   }
   const res = await fetch("/api/audit", {
